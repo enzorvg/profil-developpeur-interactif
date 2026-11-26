@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,12 +14,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.profilcompose.ui.theme.ProfilComposeTheme
@@ -53,9 +60,9 @@ fun ProfileScreen(
             description = profile.description,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
-        SkillList(
-            skills = profile.skills.map { it.name },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        SkillsSection(
+            skills = profile.skills,
+            modifier = Modifier.padding(vertical = 8.dp)
         )
         InfoLine(
             label = "Contact",
@@ -217,38 +224,64 @@ fun SectionTitle(
     )
 }
 
-// Liste des compétences : un SkillItem par compétence.
+// Section compétences : un titre puis une liste horizontale (LazyRow).
+// LazyRow ne compose que les cartes visibles à l'écran, et on fait défiler
+// la liste horizontalement quand il y a plus de compétences que de place.
 @Composable
-fun SkillList(
-    skills: List<String>,
+fun SkillsSection(
+    skills: List<Skill>,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        SectionTitle(title = "Compétences")
-        skills.forEach { skill ->
-            SkillItem(
-                skill = skill,
-                modifier = Modifier.padding(vertical = 2.dp)
-            )
+        SectionTitle(
+            title = "Compétences",
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        LazyRow(
+            // Marge au début et à la fin de la liste, sans couper les cartes pendant le défilement
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // key : identifie chaque élément de façon stable (ici le nom de la compétence)
+            items(items = skills, key = { skill -> skill.name }) { skill ->
+                SkillCard(skill = skill)
+            }
         }
     }
 }
 
-// Une compétence affichée dans une petite "pastille".
+// Carte réutilisable pour une compétence : icône, nom et niveau.
 @Composable
-fun SkillItem(
-    skill: String,
+fun SkillCard(
+    skill: Skill,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = modifier
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
+        modifier = modifier.width(140.dp)
     ) {
-        Text(
-            text = skill,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-        )
+        Column(modifier = Modifier.padding(16.dp)) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = skill.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = skill.level,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 
