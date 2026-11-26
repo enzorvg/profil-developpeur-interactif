@@ -1,5 +1,6 @@
 package com.example.profilcompose
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -460,24 +461,65 @@ fun ContactButton(
     }
 }
 
-@Preview(showBackground = true, name = "Profil Enzo - en alternance")
+// ---------- Previews ----------
+// Chaque preview est enveloppée dans une Surface avec la couleur de fond du thème,
+// pour voir le vrai rendu clair / sombre (sans Scaffold, le fond serait transparent).
+
+@Preview(name = "Écran - thème clair", showBackground = true, heightDp = 1400)
 @Composable
-fun ProfileScreenEnzoPreview() {
+fun ProfileScreenLightPreview() {
+    ProfilComposeTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ProfileScreen(profile = enzoProfile, onContactClick = {})
+        }
+    }
+}
+
+@Preview(
+    name = "Écran - thème sombre",
+    showBackground = true,
+    heightDp = 1400,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun ProfileScreenDarkPreview() {
+    ProfilComposeTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ProfileScreen(profile = enzoProfile, onContactClick = {})
+        }
+    }
+}
+
+// Même écran avec un autre profil : les composables sont réutilisables.
+@Preview(name = "Écran - autre profil (Camille)", showBackground = true, heightDp = 1200)
+@Composable
+fun ProfileScreenCamillePreview() {
     ProfilComposeTheme {
-        ProfileScreen(
-            profile = enzoProfile,
-            onContactClick = {}
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ProfileScreen(profile = camilleProfile, onContactClick = {})
+        }
+    }
+}
+
+// Previews des composants seuls
+@Preview(name = "SkillCard", showBackground = true)
+@Composable
+fun SkillCardPreview() {
+    ProfilComposeTheme {
+        SkillCard(
+            skill = Skill(name = "Kotlin", level = "Intermédiaire"),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
 
-@Preview(showBackground = true, name = "Profil Camille - full-stack")
+@Preview(name = "ProjectCard", showBackground = true)
 @Composable
-fun ProfileScreenCamillePreview() {
+fun ProjectCardPreview() {
     ProfilComposeTheme {
-        ProfileScreen(
-            profile = camilleProfile,
-            onContactClick = {}
+        ProjectCard(
+            project = enzoProfile.projects.first(),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
