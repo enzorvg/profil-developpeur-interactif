@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -42,39 +43,132 @@ import androidx.compose.ui.unit.dp
 import com.example.profilcompose.ui.theme.ProfilComposeTheme
 
 // Écran principal de la fiche profil : reçoit tout le profil en un seul paramètre.
+// Tout l'écran est une LazyColumn : il défile verticalement, et chaque projet
+// de la liste est un élément "items" composé seulement quand il est visible.
 @Composable
 fun ProfileScreen(
     profile: DeveloperProfile,
     onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        ProfileHeader(
-            name = profile.name,
-            role = profile.role,
-            availability = profile.availability,
-            isAvailable = profile.isAvailable,
-            modifier = Modifier.fillMaxWidth()
-        )
-        ProfileDescription(
-            description = profile.description,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        SkillsSection(
-            skills = profile.skills,
-            modifier = Modifier.padding(vertical = 8.dp)
-        )
-        InfoLine(
-            label = "Contact",
-            value = profile.email,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        ContactButton(
-            text = "Contacter ${profile.name}",
-            onClick = onContactClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 16.dp),
+        modifier = modifier.fillMaxSize()
+    ) {
+        item {
+            ProfileHeader(
+                name = profile.name,
+                role = profile.role,
+                availability = profile.availability,
+                isAvailable = profile.isAvailable,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        item {
+            ProfileDescription(
+                description = profile.description,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+        item {
+            SkillsSection(
+                skills = profile.skills,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+        item {
+            SectionTitle(
+                title = "Projets",
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+        }
+        // Un ProjectCard par projet
+        items(items = profile.projects, key = { project -> project.title }) { project ->
+            ProjectCard(
+                project = project,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            )
+        }
+        item {
+            InfoLine(
+                label = "Contact",
+                value = profile.email,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+        item {
+            ContactButton(
+                text = "Contacter ${profile.name}",
+                onClick = onContactClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            )
+        }
+    }
+}
+
+// Carte réutilisable pour un projet : icône + titre, description,
+// puis les technologies utilisées sous forme de petites chips.
+@Composable
+fun ProjectCard(
+    project: Project,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Build,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = project.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = project.description,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                project.technologies.forEach { technology ->
+                    TechnologyChip(name = technology)
+                }
+            }
+        }
+    }
+}
+
+// Petite chip réutilisable pour afficher le nom d'une technologie.
+@Composable
+fun TechnologyChip(
+    name: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier
+    ) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }
 }
