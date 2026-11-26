@@ -19,21 +19,27 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -90,19 +96,12 @@ fun ProfileScreen(
             )
         }
         item {
-            InfoLine(
-                label = "Contact",
-                value = profile.email,
+            ContactSection(
+                email = profile.email,
+                location = profile.location,
+                availability = profile.availability,
+                onContactClick = onContactClick,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
-        item {
-            ContactButton(
-                text = "Contacter ${profile.name}",
-                onClick = onContactClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
             )
         }
     }
@@ -379,23 +378,67 @@ fun SkillCard(
     }
 }
 
-// Information secondaire sous la forme "Libellé : valeur".
+// Zone contact : une Card qui regroupe les informations de contact
+// (champs en lecture seule) et le bouton d'action principal.
 @Composable
-fun InfoLine(
-    label: String,
-    value: String,
+fun ContactSection(
+    email: String,
+    location: String,
+    availability: String,
+    onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        SectionTitle(title = label)
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium
-        )
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            SectionTitle(title = "Contact")
+            ReadOnlyInfoField(label = "Email", value = email, icon = Icons.Default.Email)
+            ReadOnlyInfoField(label = "Localisation", value = location, icon = Icons.Default.LocationOn)
+            ReadOnlyInfoField(label = "Disponibilité", value = availability, icon = Icons.Default.DateRange)
+            ContactButton(
+                text = "Me contacter",
+                onClick = onContactClick,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 
+// Champ réutilisable en lecture seule : affiche une information structurée
+// (libellé + valeur + icône) avec le style d'un OutlinedTextField,
+// sans que l'utilisateur puisse la modifier.
+@Composable
+fun ReadOnlyInfoField(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = {}, // lecture seule : on ignore les modifications
+        readOnly = true,
+        singleLine = true,
+        label = { Text(text = label) },
+        leadingIcon = {
+            Icon(imageVector = icon, contentDescription = null)
+        },
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
 // Bouton d'action : il signale le clic au parent via le callback onClick.
+// Le clic ne fait pas de vraie action (voir MainActivity).
 @Composable
 fun ContactButton(
     text: String,
@@ -404,8 +447,15 @@ fun ContactButton(
 ) {
     Button(
         onClick = onClick,
+        shape = MaterialTheme.shapes.small,
         modifier = modifier
     ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.Send,
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize)
+        )
+        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
         Text(text = text)
     }
 }
