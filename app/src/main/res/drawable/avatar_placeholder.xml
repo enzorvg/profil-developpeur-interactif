@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar placeholder : silhouette simple (tête + épaules) sur un fond rond. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Fond -->
+    <path
+        android:fillColor="#FF5B7FD9"
+        android:pathData="M0,0h120v120h-120z" />
+    <!-- Tête -->
+    <path
+        android:fillColor="#FFDCE2FF"
+        android:pathData="M60,48m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
+    <!-- Épaules -->
+    <path
+        android:fillColor="#FFDCE2FF"
+        android:pathData="M20,120C20,92 38,76 60,76C82,76 100,92 100,120Z" />
+</vector>

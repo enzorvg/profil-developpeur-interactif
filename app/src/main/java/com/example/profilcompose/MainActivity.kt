@@ -18,15 +18,8 @@ class MainActivity : ComponentActivity() {
             ProfilComposeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     ProfileScreen(
-                        name = "Alex Martin",
-                        role = "Développeur Android junior",
-                        description = "Étudiant en informatique passionné par le mobile. " +
-                            "J'aime concevoir des interfaces claires avec Jetpack Compose.",
-                        skills = listOf("Kotlin", "Jetpack Compose", "Git", "Material 3"),
-                        contact = "alex.martin@example.com",
-                        isAvailable = true,
+                        profile = enzoProfile,
                         onContactClick = { onContactClicked() },
-                        onAvailabilityClick = { onAvailabilityClicked() },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -36,9 +29,5 @@ class MainActivity : ComponentActivity() {
 
     private fun onContactClicked() {
         // TODO : ouvrir l'application mail
-    }
-
-    private fun onAvailabilityClicked() {
-        // TODO : afficher le détail de la disponibilité
     }
 }
