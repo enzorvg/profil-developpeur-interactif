@@ -1,6 +1,7 @@
 package com.example.profilcompose
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -43,7 +46,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -536,6 +544,10 @@ fun SkillCard(
 
 // Zone contact : une Card qui regroupe les informations de contact
 // (champs en lecture seule) et le bouton d'action principal.
+// Les informations sont masquées par défaut : un bouton les affiche ou les cache.
+// Cet état "affiché / masqué" est un ÉTAT LOCAL : il ne concerne que l'affichage
+// de cette zone, aucune autre partie de l'écran ne le lit, et il ne fait pas partie
+// des données de l'application. Il reste donc ici, et non dans le ViewModel.
 @Composable
 fun ContactSection(
     email: String,
@@ -556,10 +568,37 @@ fun ContactSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(16.dp)
         ) {
+            // rememberSaveable : l'état est conservé après une rotation de l'écran
+            var showContactDetails by rememberSaveable { mutableStateOf(false) }
+
             SectionTitle(title = "Contact")
-            ReadOnlyInfoField(label = "Email", value = email, icon = Icons.Default.Email)
-            ReadOnlyInfoField(label = "Localisation", value = location, icon = Icons.Default.LocationOn)
-            ReadOnlyInfoField(label = "Disponibilité", value = availability, icon = Icons.Default.DateRange)
+            TextButton(onClick = { showContactDetails = !showContactDetails }) {
+                Icon(
+                    imageVector = if (showContactDetails) {
+                        Icons.Default.KeyboardArrowUp
+                    } else {
+                        Icons.Default.KeyboardArrowDown
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                Text(
+                    text = if (showContactDetails) {
+                        "Masquer les informations de contact"
+                    } else {
+                        "Afficher les informations de contact"
+                    }
+                )
+            }
+            // Les champs apparaissent / disparaissent avec une petite animation
+            AnimatedVisibility(visible = showContactDetails) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ReadOnlyInfoField(label = "Email", value = email, icon = Icons.Default.Email)
+                    ReadOnlyInfoField(label = "Localisation", value = location, icon = Icons.Default.LocationOn)
+                    ReadOnlyInfoField(label = "Disponibilité", value = availability, icon = Icons.Default.DateRange)
+                }
+            }
             ContactButton(
                 text = "Me contacter",
                 onClick = onContactClick,
