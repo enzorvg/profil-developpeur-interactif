@@ -656,12 +656,16 @@ fun ContactButton(
 }
 
 // ---------- Previews ----------
+// Les previews utilisent directement l'écran STATELESS (ProfileScreen) :
+// on lui donne les valeurs à afficher, sans ViewModel. Chaque preview montre
+// donc un état différent de l'écran, choisi à la main.
 // Chaque preview est enveloppée dans une Surface avec la couleur de fond du thème,
 // pour voir le vrai rendu clair / sombre (sans Scaffold, le fond serait transparent).
 
-@Preview(name = "Écran - thème clair", showBackground = true, heightDp = 1400)
+// État 1 : recherche vide, tous les projets affichés, aucun favori (thème clair).
+@Preview(name = "Écran - état initial (clair)", showBackground = true, heightDp = 1800)
 @Composable
-fun ProfileScreenLightPreview() {
+fun ProfileScreenInitialPreview() {
     ProfilComposeTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.background) {
             ProfileScreen(
@@ -679,20 +683,44 @@ fun ProfileScreenLightPreview() {
     }
 }
 
+// État 2 : recherche « kotlin » active, filtre favoris activé et plusieurs favoris
+// (thème sombre). La liste donnée correspond à ce que calculerait le ViewModel.
 @Preview(
-    name = "Écran - thème sombre",
+    name = "Écran - recherche + favoris (sombre)",
     showBackground = true,
     heightDp = 1400,
     uiMode = Configuration.UI_MODE_NIGHT_YES
 )
 @Composable
-fun ProfileScreenDarkPreview() {
+fun ProfileScreenSearchFavoritesPreview() {
+    val favoriteIds = setOf(1, 3, 5)
     ProfilComposeTheme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background) {
             ProfileScreen(
                 profile = enzoProfile,
-                projects = enzoProfile.projects,
-                searchQuery = "",
+                projects = enzoProfile.projects.filter { it.id == 3 || it.id == 5 },
+                searchQuery = "kotlin",
+                onSearchQueryChange = {},
+                showOnlyFavorites = true,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = favoriteIds,
+                onFavoriteClick = {},
+                onContactClick = {}
+            )
+        }
+    }
+}
+
+// État 3 : aucune correspondance, le message « aucun projet » s'affiche.
+@Preview(name = "Écran - aucun résultat", showBackground = true, heightDp = 1100)
+@Composable
+fun ProfileScreenEmptyPreview() {
+    ProfilComposeTheme {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            ProfileScreen(
+                profile = enzoProfile,
+                projects = emptyList(),
+                searchQuery = "swift",
                 onSearchQueryChange = {},
                 showOnlyFavorites = false,
                 onToggleFavoriteFilter = {},
@@ -705,7 +733,7 @@ fun ProfileScreenDarkPreview() {
 }
 
 // Même écran avec un autre profil : les composables sont réutilisables.
-@Preview(name = "Écran - autre profil (Camille)", showBackground = true, heightDp = 1200)
+@Preview(name = "Écran - autre profil (Camille)", showBackground = true, heightDp = 1400)
 @Composable
 fun ProfileScreenCamillePreview() {
     ProfilComposeTheme {
@@ -717,7 +745,7 @@ fun ProfileScreenCamillePreview() {
                 onSearchQueryChange = {},
                 showOnlyFavorites = false,
                 onToggleFavoriteFilter = {},
-                favoriteProjectIds = emptySet(),
+                favoriteProjectIds = setOf(2),
                 onFavoriteClick = {},
                 onContactClick = {}
             )
@@ -737,15 +765,23 @@ fun SkillCardPreview() {
     }
 }
 
-@Preview(name = "ProjectCard", showBackground = true)
+@Preview(name = "ProjectCard - favori / non favori", showBackground = true)
 @Composable
 fun ProjectCardPreview() {
     ProfilComposeTheme {
-        ProjectCard(
-            project = enzoProfile.projects.first(),
-            isFavorite = true,
-            onFavoriteClick = {},
-            modifier = Modifier.padding(16.dp)
-        )
+        Column {
+            ProjectCard(
+                project = enzoProfile.projects[0],
+                isFavorite = true,
+                onFavoriteClick = {},
+                modifier = Modifier.padding(16.dp)
+            )
+            ProjectCard(
+                project = enzoProfile.projects[1],
+                isFavorite = false,
+                onFavoriteClick = {},
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
     }
 }
