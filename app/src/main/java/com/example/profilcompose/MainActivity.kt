@@ -17,8 +17,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProfilComposeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfileScreen(
-                        profile = enzoProfile,
+                    // MainActivity ne gère pas l'état : elle affiche le container
+                    ProfileContainer(
                         onContactClick = { onContactClicked() },
                         modifier = Modifier.padding(innerPadding)
                     )

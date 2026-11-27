@@ -23,15 +23,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -49,12 +56,22 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.profilcompose.ui.theme.ProfilComposeTheme
 
-// Écran principal de la fiche profil : reçoit tout le profil en un seul paramètre.
+// Écran principal de la fiche profil. Il est STATELESS : il ne stocke pas l'état
+// principal, il reçoit toutes les valeurs à afficher en paramètres et signale
+// les actions de l'utilisateur avec des callbacks (State Hoisting).
+// Il ne sait pas d'où vient l'état (ViewModel, preview…).
 // Tout l'écran est une LazyColumn : il défile verticalement, et chaque projet
 // de la liste est un élément "items" composé seulement quand il est visible.
 @Composable
 fun ProfileScreen(
     profile: DeveloperProfile,
+    projects: List<Project>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    showOnlyFavorites: Boolean,
+    onToggleFavoriteFilter: () -> Unit,
+    favoriteProjectIds: Set<Int>,
+    onFavoriteClick: (Int) -> Unit,
     onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -89,10 +106,42 @@ fun ProfileScreen(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
             )
         }
-        // Un ProjectCard par projet
-        items(items = profile.projects, key = { project -> project.id }) { project ->
+        item {
+            ProjectSearchField(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+        }
+        item {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                ProjectCountText(count = projects.size)
+                FavoriteFilterChip(
+                    selected = showOnlyFavorites,
+                    onClick = onToggleFavoriteFilter
+                )
+            }
+        }
+        if (projects.isEmpty()) {
+            item {
+                EmptyProjectsMessage(
+                    showOnlyFavorites = showOnlyFavorites,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                )
+            }
+        }
+        // Un ProjectCard par projet visible
+        items(items = projects, key = { project -> project.id }) { project ->
             ProjectCard(
                 project = project,
+                isFavorite = project.id in favoriteProjectIds,
+                onFavoriteClick = { onFavoriteClick(project.id) },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             )
         }
@@ -108,11 +157,105 @@ fun ProfileScreen(
     }
 }
 
-// Carte réutilisable pour un projet : icône + titre, description,
+// Champ de recherche des projets : stateless, il affiche le texte reçu
+// et remonte chaque modification avec onQueryChange.
+@Composable
+fun ProjectSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        label = { Text(text = "Rechercher un projet") },
+        placeholder = { Text(text = "Titre, technologie…") },
+        leadingIcon = {
+            Icon(imageVector = Icons.Default.Search, contentDescription = null)
+        },
+        // Bouton pour effacer la recherche, affiché seulement si du texte est saisi
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = "Effacer la recherche"
+                    )
+                }
+            }
+        },
+        shape = MaterialTheme.shapes.small,
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+// Nombre de projets affichés, accordé au singulier / pluriel.
+@Composable
+fun ProjectCountText(
+    count: Int,
+    modifier: Modifier = Modifier
+) {
+    val text = when (count) {
+        0 -> "Aucun projet affiché"
+        1 -> "1 projet affiché"
+        else -> "$count projets affichés"
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = modifier
+    )
+}
+
+// Chip pour basculer entre « tous les projets » et « favoris uniquement ».
+@Composable
+fun FavoriteFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text = "Favoris uniquement") },
+        leadingIcon = {
+            Icon(
+                imageVector = if (selected) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize)
+            )
+        },
+        modifier = modifier
+    )
+}
+
+// Message affiché quand aucun projet ne correspond à la recherche / au filtre.
+@Composable
+fun EmptyProjectsMessage(
+    showOnlyFavorites: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = if (showOnlyFavorites) {
+            "Aucun projet favori ne correspond. Ajoutez un projet aux favoris avec le cœur."
+        } else {
+            "Aucun projet ne correspond à votre recherche."
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+    )
+}
+
+// Carte réutilisable pour un projet : icône + titre + bouton favori, description,
 // puis les technologies utilisées sous forme de petites chips.
+// Elle ne stocke pas l'état favori : elle affiche isFavorite et signale le clic.
 @Composable
 fun ProjectCard(
     project: Project,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -135,8 +278,20 @@ fun ProjectCard(
                 Text(
                     text = project.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+                        tint = if (isFavorite) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -470,7 +625,17 @@ fun ContactButton(
 fun ProfileScreenLightPreview() {
     ProfilComposeTheme(darkTheme = false) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            ProfileScreen(profile = enzoProfile, onContactClick = {})
+            ProfileScreen(
+                profile = enzoProfile,
+                projects = enzoProfile.projects,
+                searchQuery = "",
+                onSearchQueryChange = {},
+                showOnlyFavorites = false,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = emptySet(),
+                onFavoriteClick = {},
+                onContactClick = {}
+            )
         }
     }
 }
@@ -485,7 +650,17 @@ fun ProfileScreenLightPreview() {
 fun ProfileScreenDarkPreview() {
     ProfilComposeTheme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            ProfileScreen(profile = enzoProfile, onContactClick = {})
+            ProfileScreen(
+                profile = enzoProfile,
+                projects = enzoProfile.projects,
+                searchQuery = "",
+                onSearchQueryChange = {},
+                showOnlyFavorites = false,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = emptySet(),
+                onFavoriteClick = {},
+                onContactClick = {}
+            )
         }
     }
 }
@@ -496,7 +671,17 @@ fun ProfileScreenDarkPreview() {
 fun ProfileScreenCamillePreview() {
     ProfilComposeTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            ProfileScreen(profile = camilleProfile, onContactClick = {})
+            ProfileScreen(
+                profile = camilleProfile,
+                projects = camilleProfile.projects,
+                searchQuery = "",
+                onSearchQueryChange = {},
+                showOnlyFavorites = false,
+                onToggleFavoriteFilter = {},
+                favoriteProjectIds = emptySet(),
+                onFavoriteClick = {},
+                onContactClick = {}
+            )
         }
     }
 }
@@ -519,6 +704,8 @@ fun ProjectCardPreview() {
     ProfilComposeTheme {
         ProjectCard(
             project = enzoProfile.projects.first(),
+            isFavorite = true,
+            onFavoriteClick = {},
             modifier = Modifier.padding(16.dp)
         )
     }
