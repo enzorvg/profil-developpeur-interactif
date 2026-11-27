@@ -10,7 +10,9 @@ data class Skill(
 )
 
 // Un projet ou une expérience affiché dans la liste des projets.
+// id : identifiant unique, utilisé pour les favoris et comme clé de la liste.
 data class Project(
+    val id: Int,
     val title: String,
     val description: String,
     val technologies: List<String>
@@ -52,20 +54,35 @@ val enzoProfile = DeveloperProfile(
     ),
     projects = listOf(
         Project(
+            id = 1,
             title = "Plateforme DevOps",
             description = "Cluster Kubernetes local (kind) et ArgoCD déployés avec Terraform.",
             technologies = listOf("Terraform", "Kubernetes", "ArgoCD")
         ),
         Project(
+            id = 2,
             title = "Pipeline CI/CD GitLab",
             description = "Application de tâches avec build, tests, audit de sécurité " +
                 "et déploiements staging / production.",
             technologies = listOf("GitLab CI", "Node.js", "HTML")
         ),
         Project(
+            id = 3,
             title = "Product Explorer",
             description = "Catalogue de produits Android avec écran d'accueil, liste et fiche détail.",
             technologies = listOf("Kotlin", "Compose", "Material 3")
+        ),
+        Project(
+            id = 4,
+            title = "API REST d'inventaire",
+            description = "API REST conçue à partir d'un contrat OpenAPI, conteneurisée avec Docker.",
+            technologies = listOf("Python", "FastAPI", "Docker")
+        ),
+        Project(
+            id = 5,
+            title = "Profil développeur",
+            description = "Ce portfolio Android : recherche de projets, favoris et thème clair / sombre.",
+            technologies = listOf("Kotlin", "Compose", "StateFlow")
         )
     )
 )
@@ -89,11 +106,13 @@ val camilleProfile = DeveloperProfile(
     ),
     projects = listOf(
         Project(
+            id = 1,
             title = "Plateforme e-commerce",
             description = "Refonte du front et de l'API de paiement.",
             technologies = listOf("React", "Node.js", "PostgreSQL")
         ),
         Project(
+            id = 2,
             title = "Application mobile de réservation",
             description = "Réservation de créneaux en temps réel.",
             technologies = listOf("Kotlin", "Compose")

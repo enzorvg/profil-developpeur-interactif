@@ -90,7 +90,7 @@ fun ProfileScreen(
             )
         }
         // Un ProjectCard par projet
-        items(items = profile.projects, key = { project -> project.title }) { project ->
+        items(items = profile.projects, key = { project -> project.id }) { project ->
             ProjectCard(
                 project = project,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
